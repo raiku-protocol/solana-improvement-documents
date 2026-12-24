@@ -215,13 +215,16 @@ The data length **MUST** be exactly `32 + num_entries * 248` bytes, at most
 
 ### Commission Schedule Selection
 
-For vote-state formats with commission schedules, including the proposed
-VoteStateV5 schedules, each commission field **MUST** contain the rate effective
-in `E + 1`. From the schedule in the boundary snapshot, select the entry with
-the greatest effective epoch less than or equal to `E + 1`. Apply this lookup
-independently to inflation and block-revenue commissions. Publish the selected
-raw basis-point value without clamping. The full schedules remain in vote state
-and are not included in the epoch stakes account.
+Vote accounts v4 and v5 store a single value for each commission rate
+([SIMD-0701]). Use the values from the boundary snapshot.
+
+For vote-state formats with commission schedules, each commission field
+**MUST** contain the rate effective in `E + 1`. From the schedule in the
+boundary snapshot, select the entry with the greatest effective epoch less
+than or equal to `E + 1`. Apply this lookup independently to inflation and
+block-revenue commissions. Publish the selected raw basis-point value without
+clamping. The full schedules remain in vote state and are not included in the
+epoch stakes account.
 
 For example, when publishing `epoch_stakes(100)`, a schedule with entries
 effective in epochs 99 and 102 supplies the rate from entry 99. An entry
@@ -422,7 +425,7 @@ account data, without adding sysvar access or reserved-key rules.
 
 ### Publishing the Leader Schedule
 
-[SIMD-0558] provides a separate interface for current and next leader lookup.
+[SIMD-0558] provides a separate syscall to look up the current slot's leaders.
 This proposal exposes its underlying stake data and BLS signer indices. The
 interfaces share no account or ABI. Schedule derivation uses vote-account keys
 under [SIMD-0180]. The `node_pubkey` here is snapshot metadata.
@@ -497,3 +500,4 @@ prohibit loading custom-offset ledgers with the feature inactive.
 [SIMD-0558]: ./0558-leader-info-syscall.md
 [SIMD-0674]: https://github.com/solana-foundation/solana-improvement-documents/pull/674
 [SIMD-0700]: https://github.com/solana-foundation/solana-improvement-documents/pull/700
+[SIMD-0701]: ./0701-vote-account-v5.md#runtime-changes
